@@ -1,0 +1,36 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&family=Barlow+Condensed:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bebas Neue", sans-serif;
+  --font-condensed: "Barlow Condensed", sans-serif;
+  --font-body: "Barlow", sans-serif;
+
+  --color-brand-gold: #eacf36;
+  --color-brand-gold-light: #f5df6a;
+  --color-brand-gold-dark: #c9ae1a;
+  --color-brand-black: #080808;
+  --color-brand-dark: #0c0c0c;
+  --color-brand-dark2: #121212;
+  --color-brand-white: #ffffff;
+}
+
+@layer base {
+  body {
+    @apply bg-brand-black text-brand-white font-body antialiased;
+    cursor: default;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display uppercase italic font-black;
+  }
+}
+
+@layer utilities {
+  .tracking-extrawide {
+    letter-spacing: 0.4em;
+  }
+  .border-gold-faint {
+    @apply border-[#eacf36]/20;
+  }
+}

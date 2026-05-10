@@ -1,0 +1,82 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Premium coaching client",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "credits": { "type": "number", "description": "Number of remaining sessions" },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "phone": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "credits", "role"]
+    },
+    "Session": {
+      "title": "Course Session",
+      "description": "A scheduled coaching session",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "type": { "type": "string", "enum": ["HIIT", "Strength", "Cardio", "Bootcamp"] },
+        "startTime": { "type": "string", "format": "date-time" },
+        "endTime": { "type": "string", "format": "date-time" },
+        "maxCapacity": { "type": "number", "default": 8 },
+        "attendees": { "type": "array", "items": { "type": "string" }, "description": "List of user UIDs" },
+        "instructor": { "type": "string" }
+      },
+      "required": ["title", "startTime", "endTime"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "A reservation for a session",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string" },
+        "userId": { "type": "string" },
+        "status": { "type": "string", "enum": ["confirmed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sessionId", "userId", "status"]
+    },
+    "TrialRequest": {
+      "title": "Trial Request",
+      "description": "Request for a free trial session",
+      "type": "object",
+      "properties": {
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "objective": { "type": "string" },
+        "message": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "contacted", "completed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["firstName", "lastName", "email", "phone"]
+    }
+  },
+  "firestore": {
+    "users": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "sessions": {
+      "schema": "Session",
+      "description": "Available course sessions"
+    },
+    "bookings": {
+      "schema": "Booking",
+      "description": "Reservations mapping users to sessions"
+    },
+    "trial_requests": {
+      "schema": "TrialRequest",
+      "description": "Free trial leads"
+    }
+  }
+}

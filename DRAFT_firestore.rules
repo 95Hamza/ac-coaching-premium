@@ -1,0 +1,71 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // --- Users ---
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasAll(['uid', 'email', 'role', 'credits', 'createdAt'])
+        && request.resource.data.role == 'user'
+        && request.resource.data.credits == 0; // New users start with 0 or 1 free trial potentially
+      allow update: if (isOwner(userId) || isAdmin())
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'photoURL', 'phone', 'credits'])
+        && (isAdmin() || request.resource.data.credits == resource.data.credits); // Users can't change their own credits
+    }
+
+    // --- Sessions ---
+    match /sessions/{sessionId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // --- Bookings ---
+    match /bookings/{bookingId} {
+      function isValidBooking() {
+        let incoming = request.resource.data;
+        return incoming.sessionId is string
+          && incoming.userId is string
+          && incoming.status in ['confirmed', 'cancelled']
+          && incoming.userId == request.auth.uid;
+      }
+
+      allow read: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn()
+        && isValidBooking()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.credits > 0
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.credits == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.credits - 1;
+      allow update: if isSignedIn()
+        && (resource.data.userId == request.auth.uid || isAdmin())
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+    }
+
+    // --- Trial Requests ---
+    match /trial_requests/{requestId} {
+      allow create: if true;
+      allow read, write: if isAdmin();
+    }
+  }
+}
